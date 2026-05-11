@@ -5,14 +5,20 @@ const qs = require('querystring')
 const cuid = require('cuid')
 const request = require('request')
 
-const param = qs.stringify({
-  'grant_type': 'client_credentials',
-  'client_id': keys.text_client_id,
-  'client_secret': keys.text_client_secret
-})
+const getAuthParams = (clientId, clientSecret, feature) => {
+  if (!clientId || !clientSecret) {
+    throw new Error(`${feature} requires Baidu API credentials in environment variables`)
+  }
+
+  return qs.stringify({
+    'grant_type': 'client_credentials',
+    'client_id': clientId,
+    'client_secret': clientSecret
+  })
+}
 
 // 获取秘钥
-const getSecret = (params = param) => new Promise((resolve) => {
+const getSecret = (params) => new Promise((resolve) => {
     https.get({
       hostname: 'aip.baidubce.com',
       path: `/oauth/2.0/token?${  params}`,
@@ -59,7 +65,7 @@ const fileTobase = file =>  //  图片转base64
 // 文字识别
 export const imgOCR = async (file) => {
   const base = await fileTobase(file)
-  const token = await getSecret()
+  const token = await getSecret(getAuthParams(keys.text_client_id, keys.text_client_secret, 'OCR'))
   const basic = await generalBasic(token, base)
   const arr = JSON.parse(basic).words_result.map((item) => item.words)
   return arr.join(' ')
@@ -68,12 +74,7 @@ export const imgOCR = async (file) => {
 // 语音合成
 
 export const getRadio = async (message) => {
-  const params = qs.stringify({
-    'grant_type': 'client_credentials',
-    'client_id': keys.radio_client_id,
-    'client_secret': keys.radio_client_secret
-  })
-  const token = await getSecret(params)
+  const token = await getSecret(getAuthParams(keys.radio_client_id, keys.radio_client_secret, 'TTS'))
   return new Promise((resolve, reject) => {
     const payload = qs.stringify({
       tex: encodeURIComponent(message),
