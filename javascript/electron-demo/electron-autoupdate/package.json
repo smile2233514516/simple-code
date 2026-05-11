@@ -13,7 +13,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "http://172.28.82.40:8080" 
+        "url": "https://example.com/electron-updates"
       }
     ],
     "productName": "我的",

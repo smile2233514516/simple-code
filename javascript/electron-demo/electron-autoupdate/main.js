@@ -1,10 +1,13 @@
 const {app, BrowserWindow, ipcMain} = require('electron')
+const { URL } = require('url')
 
 const { autoUpdater } = require('electron-updater')
 
-const feedURL = `http://172.28.82.40:8080/`
+const feedURL = process.env.ELECTRON_UPDATE_URL || ''
 
 let mainWindow
+let updaterEventsRegistered = false
+let updateReady = false
 
 function createWindow () {
   // Create the browser window.
@@ -52,12 +55,21 @@ ipcMain.on('update', (e, arg) => {
   checkForUpdate()
 })
 
-const checkForUpdate = () => {
-  
-  // 配置安装包远端服务器
-  autoUpdater.setFeedURL(feedURL)
+ipcMain.on('updateNow', (e, arg) => {
+  if (!updateReady) {
+    sendUpdateMessage('err', 'No downloaded update is ready to install')
+    return
+  }
 
+  autoUpdater.quitAndInstall()
+})
 
+const registerUpdaterEvents = () => {
+  if (updaterEventsRegistered) {
+    return
+  }
+
+  updaterEventsRegistered = true
   autoUpdater.on('error', message => {
     sendUpdateMessage('err', message)
   })
@@ -78,17 +90,49 @@ const checkForUpdate = () => {
   });
   // 更新下载完成事件
   autoUpdater.on('update-downloaded', function(event, releaseNotes, releaseName, releaseDate, updateUrl, quitAndUpdate) {
-      ipcMain.on('updateNow', (e, arg) => {
-          autoUpdater.quitAndInstall();
-      });
+      updateReady = true
       sendUpdateMessage('isUpdateNow');
   });
+}
+
+const configureFeedURL = () => {
+  if (!feedURL) {
+    sendUpdateMessage('err', 'ELECTRON_UPDATE_URL must be set to an HTTPS update server')
+    return false
+  }
+
+  try {
+    const parsedFeedURL = new URL(feedURL)
+
+    if (parsedFeedURL.protocol !== 'https:') {
+      sendUpdateMessage('err', 'ELECTRON_UPDATE_URL must use HTTPS')
+      return false
+    }
+
+    autoUpdater.setFeedURL(feedURL)
+    return true
+  } catch (error) {
+    sendUpdateMessage('err', 'ELECTRON_UPDATE_URL is not a valid URL')
+    return false
+  }
+}
+
+const checkForUpdate = () => {
+  // 配置安装包远端服务器
+  if (!configureFeedURL()) {
+    return
+  }
+
+  registerUpdaterEvents()
+  updateReady = false
 
   autoUpdater.checkForUpdates();
-
-
 }
 
 function sendUpdateMessage(message, data) {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return
+  }
+
   mainWindow.webContents.send('message', { message, data });
 }

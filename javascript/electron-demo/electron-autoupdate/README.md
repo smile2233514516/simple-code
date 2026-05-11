@@ -11,7 +11,14 @@
 
 + 修改`package.json`中的`version`字段为`1.0.5`, 修改index.html中的版本号，进行打包
 
-+ 将打包文件放置在服务器上，修改`main.js`中的`feedURL`字段，替换为自己的服务器地址
++ 将打包文件放置在 HTTPS 服务器上，并通过环境变量配置更新地址：
+
+  ```bash
+  export ELECTRON_UPDATE_URL="https://your-update-server.example.com/"
+  npm start
+  ```
+
+  不要使用 HTTP 更新源，避免安装包和更新元数据被中间人篡改。
 
 + 再次修改`package.json`中的`version`字段为`1.0.3`, 修改index.html中的版本号，进行打包
 
