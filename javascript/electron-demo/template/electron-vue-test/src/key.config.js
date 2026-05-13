@@ -1,8 +1,11 @@
+const env = typeof process !== 'undefined' && process.env ? process.env : {};
+
+// Set these values locally; never commit real Baidu API credentials.
 const keys = {
-  text_client_id: 'oyTAx16B12Kpee02HazULOxn',
-  text_client_secret: 'nwuA9Zjt74nVdIPDZavOHqVKeYz5GKRk',
-  radio_client_id: '2CWUzYm13QGgQ1K86DOATwYd',
-  radio_client_secret: 'f1LpKF0W6eQRQNLUPvws0w0dmQsvCa6T',
+  text_client_id: env.BAIDU_OCR_TEXT_CLIENT_ID || '',
+  text_client_secret: env.BAIDU_OCR_TEXT_CLIENT_SECRET || '',
+  radio_client_id: env.BAIDU_OCR_RADIO_CLIENT_ID || '',
+  radio_client_secret: env.BAIDU_OCR_RADIO_CLIENT_SECRET || '',
 };
 
 export default keys;
