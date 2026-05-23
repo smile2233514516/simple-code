@@ -2,7 +2,7 @@
   <div class="preview-box">
     <div class="preview-body">
       <img :src="preview" alt="" />
-      <p class="message" v-if="this.message"> {{ this.message }} </p>
+      <p class="message" v-if="this.message || this.error"> {{ this.error || this.message }} </p>
     </div>
     <div class="preview-footer">
       <button @click="back" class="red">重新选择</button>
@@ -19,6 +19,7 @@
     data() {
       return {
         message: '',
+        error: '',
         mp3: '',
         file: '',
         preview: '',
@@ -45,6 +46,13 @@
           this.$electron.clipboard.writeText(message)
           const notifition = new Notification('成功', {
             body: '文本已经复制,赶紧去粘贴吧',
+          })
+          notifition.onclick = () => {}
+        }).catch((error) => {
+          const message = error && error.message ? error.message : '文字识别失败'
+          this.error = message
+          const notifition = new Notification('失败', {
+            body: message,
           })
           notifition.onclick = () => {}
         })
