@@ -15,6 +15,7 @@ export default class Counter extends Component {
     super(props)
     this.state = {
       message: '',
+      error: '',
       mp3: '',
     }
   }
@@ -29,6 +30,14 @@ export default class Counter extends Component {
         body: '文本已经复制，赶紧去粘贴吧'
       })
       clipboard.writeText(message)
+    }).catch((error) => {
+      const message = error && error.message ? error.message : '文字识别失败'
+      this.setState({
+        error: message
+      })
+      new Notification('失败', {
+        body: message
+      })
     })
   }
 
@@ -44,8 +53,8 @@ export default class Counter extends Component {
         <div className="preview-body">
           <img src={preview} alt=""/>
           {
-            this.state.message && <p className="message">
-            { this.state.message }
+            (this.state.message || this.state.error) && <p className="message">
+            { this.state.error || this.state.message }
             </p>
           }
         </div>

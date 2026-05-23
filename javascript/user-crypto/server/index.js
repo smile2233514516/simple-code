@@ -66,13 +66,10 @@ function getUserInfo(code){
             let data = {
                 key: skey
             }
-            if(USERINFO.length){
-                USERINFO.forEach((item) => {
-                    if(item.openid ==  body.openid){
-                        item.session_key = body.session_key
-                        item.skey = skey
-                    }
-                })
+            let user = USERINFO.find((item) => item.openid == body.openid)
+            if(user){
+                user.session_key = body.session_key
+                user.skey = skey
             } else {
                 USERINFO.push({
                     session_key: body.session_key,

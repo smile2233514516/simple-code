@@ -11,8 +11,23 @@ const param = qs.stringify({
   'client_secret': keys.text_client_secret
 })
 
+const getBaiduErrorMessage = (body, fallback) => {
+  if (body && body.error_msg) {
+    return `${fallback}: ${body.error_msg}`
+  }
+  return fallback
+}
+
+const parseOcrWords = (body) => {
+  const result = JSON.parse(body)
+  if (!Array.isArray(result.words_result)) {
+    throw new Error(getBaiduErrorMessage(result, '文字识别失败'))
+  }
+  return result.words_result.map((item) => item.words)
+}
+
 // 获取秘钥
-const getSecret = (params = param) => new Promise((resolve) => {
+const getSecret = (params = param) => new Promise((resolve, reject) => {
     https.get({
       hostname: 'aip.baidubce.com',
       path: `/oauth/2.0/token?${  params}`,
@@ -23,9 +38,18 @@ const getSecret = (params = param) => new Promise((resolve) => {
         data += d
       });
       res.on('end', () => {
-        resolve(JSON.parse(data).access_token)
+        try {
+          const result = JSON.parse(data)
+          if (!result.access_token) {
+            reject(new Error(getBaiduErrorMessage(result, '获取访问令牌失败')))
+            return
+          }
+          resolve(result.access_token)
+        } catch (error) {
+          reject(error)
+        }
       })
-    })
+    }).on('error', reject)
   })
 
 const generalBasic = (token, image, type='general_basic') => { // 调用API识别图片
@@ -38,10 +62,10 @@ const generalBasic = (token, image, type='general_basic') => { // 调用API识�
       image
     }
   }
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     request.post(options, (error,response) => {
         if(error){
-            console.log(`error ==>${  error}`)
+          reject(error)
         } else {
           resolve(response.body)
         }
@@ -61,7 +85,7 @@ export const imgOCR = async (file) => {
   const base = await fileTobase(file)
   const token = await getSecret()
   const basic = await generalBasic(token, base)
-  const arr = JSON.parse(basic).words_result.map((item) => item.words)
+  const arr = parseOcrWords(basic)
   return arr.join(' ')
 }
 
