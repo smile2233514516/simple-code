@@ -24,7 +24,7 @@ export default class Menus extends Component{
     this.handleClose()
   }
 
-  handleClick = () => {
+  handleClick = (event) => {
     this.setState({ anchorEl: event.currentTarget });
   }
   
