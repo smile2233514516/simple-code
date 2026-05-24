@@ -7,7 +7,7 @@ import {
   Redirect
 } from 'react-router-dom'
 
-import Preview from './components/preview'
+import Preview from './components/Preview'
 import Upload from './components/Upload'
 
 
