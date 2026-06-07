@@ -9,7 +9,14 @@ Page({
     wx.request({
       url: 'http://172.28.85.57:3000/data',
       success:(ret) => {
-        
+        if (!Array.isArray(ret.data)) {
+          console.error('图片数据格式错误', ret.data)
+          this.setData({
+            list: []
+          })
+          return
+        }
+
         let arr = ret.data.map(item => ({ ...item, position: 'static', top:'', left:'' }))
         this.setData({
           list: arr
