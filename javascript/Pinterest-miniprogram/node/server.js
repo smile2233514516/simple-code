@@ -1,12 +1,33 @@
 const http = require('http')
 const fs = require('fs')
+const path = require('path')
+
+const DATA_FILE = path.join(__dirname, 'data.json')
+
+function sendJson(response, statusCode, data) {
+    response.writeHead(statusCode, {'Content-Type': 'application/json;charset=utf-8'})
+    response.end(JSON.stringify(data))
+}
 
 http.createServer(function(request, response){
-    response.writeHead(200, {'Content-Type': 'text/html;charset=utf-8'})
     if(request.url == '/data'){
-        response.write(fs.readFileSync('data.json').toString())
+        fs.readFile(DATA_FILE, 'utf8', function(err, data){
+            if(err){
+                sendJson(response, err.code === 'ENOENT' ? 503 : 500, {error: 'DATA_UNAVAILABLE'})
+                return
+            }
+
+            try {
+                const list = JSON.parse(data)
+                if(!Array.isArray(list)){
+                    throw new Error('data.json must contain an array')
+                }
+                sendJson(response, 200, list)
+            } catch (parseErr) {
+                sendJson(response, 500, {error: 'INVALID_DATA'})
+            }
+        })
     } else {
-        response.write('填写接口路径错误')
+        sendJson(response, 404, {error: 'NOT_FOUND'})
     }
-    response.end()
 }).listen(3000)
