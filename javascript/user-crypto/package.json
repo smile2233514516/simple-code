@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "test": "node test/wechatSession.test.js"
   },
   "keywords": ["小程序登录鉴权", "数据解密"],
   "author": "",

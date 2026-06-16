@@ -14,6 +14,11 @@ const crypto = require('crypto')
 
 const router = koaRouter()
 
+const {
+    createHttpError,
+    parseWechatSession
+} = require('./wechatSession')
+
 const logo = async function (ctx, next){
     if(!ctx.request.header.skey && ctx.url!='/use' && ctx.url!='/'){
         ctx.response.status = 402
@@ -46,6 +51,10 @@ function cryptoData(sessionKey, data, iv){
 }
 
 function getUserInfo(code){
+    if(!code){
+        return Promise.reject(createHttpError(400, '缺少 code'))
+    }
+
     return new Promise((resolve, reject) => {
         let options = {
             url: 'https://api.weixin.qq.com/sns/jscode2session',
@@ -60,8 +69,18 @@ function getUserInfo(code){
         
 
         request(options, (err, response, body) => {
-            if(err) reject(err) 
-            body = JSON.parse(body)
+            if(err) {
+                reject(createHttpError(502, '微信登录请求失败'))
+                return
+            }
+
+            try {
+                body = parseWechatSession(body)
+            } catch (error) {
+                reject(error)
+                return
+            }
+
             let skey = createTryptoSha(body.session_key)
             let data = {
                 key: skey
@@ -99,7 +118,12 @@ router.get('/test', async(ctx, next) => {
 })
 
 router.post('/use', async (ctx, next)=>{
-    ctx.body = await getUserInfo(ctx.request.body.code)
+    try {
+        ctx.body = await getUserInfo(ctx.request.body && ctx.request.body.code)
+    } catch (error) {
+        ctx.response.status = error.status || 500
+        ctx.body = error.message || '登录失败'
+    }
     next()
 })
 
@@ -116,6 +140,8 @@ router.post('/crypto', async(ctx, next) => {
 })
 
 
-app.listen(3000, () => {
-    console.log('open http://localhost:3000')
-})
+if (require.main === module) {
+    app.listen(3000, () => {
+        console.log('open http://localhost:3000')
+    })
+}
