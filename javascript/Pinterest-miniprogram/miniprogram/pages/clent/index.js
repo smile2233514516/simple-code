@@ -45,15 +45,23 @@ Page({
     
   },
   load(e){
+    let index = e.currentTarget.dataset.index
+    let height = this.data.height.slice()
+    height[index] = e.detail.height
     this.setData({
-      height: [...this.data.height, e.detail.height]
+      height
     })
     this.showImg()
   },
   showImg(){
     let height = this.data.height
-    if (height.lenth != this.data.group .legth){
+    if (height.length !== this.data.group.length) {
       return
+    }
+    for (let i = 0; i < this.data.group.length; i++) {
+      if (typeof height[i] !== 'number') {
+        return
+      }
     }
     setTimeout(()=>{
       wx.createSelectorQuery().selectAll('.box').boundingClientRect((ret) => {
