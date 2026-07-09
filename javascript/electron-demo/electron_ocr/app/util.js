@@ -78,7 +78,7 @@ export const getRadio = async (message) => {
   let token = await getSecret(param)
   return new Promise((resolve, reject) => {
     let payload = qs.stringify({
-      tex: encodeURIComponent(message),
+      tex: message,
       tok: token,
       cuid: cuid(),
       ctp: 1,
