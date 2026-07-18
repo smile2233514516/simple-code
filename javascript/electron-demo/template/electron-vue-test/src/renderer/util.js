@@ -83,7 +83,7 @@ export const getRadio = async (message) => {
       spd: 3,
       per: 4,
     });
-    request.get(`http://tsn.baidu.com/text2audio?${payload}`, (error, response) => {
+    request.get(`https://tsn.baidu.com/text2audio?${payload}`, (error, response) => {
       if (error) {
         console.log(`error ==>${error}`);
       } else {
